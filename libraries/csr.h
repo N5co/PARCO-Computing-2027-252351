@@ -16,7 +16,7 @@ typedef struct {
 /* ---------- DEFINITIONS ---------- */
 
 void compute_csr(const edgelist_t* edgelist, const uint_t max_vertex, csr_t* csr);
-int validate_csr(const csr_t* csr);
+int validate_asc_csr(const csr_t* csr);
 void free_csr(csr_t** csr);
 
 /* ---------- IMPLEMENTATIONS ---------- */
@@ -48,7 +48,7 @@ void compute_csr(const edgelist_t* edgelist, const uint_t max_vertex, csr_t* csr
     free(outdeg);
 }
 
-int validate_csr(const csr_t* csr) {
+int validate_asc_csr(const csr_t* csr) {
     // check all csr invariants
 
     // check for NULL csr or rowindex
@@ -78,7 +78,7 @@ int validate_csr(const csr_t* csr) {
         uint_t end   = csr->rowindex[u + 1];
 
         // check for increasing offset
-        if (start >= end) {
+        if (start > end) {
             fprintf(stderr, "csr_validate: rowindex decreases at row %u (%u -> %u)\n",
                     u, start, end);
             return 5;

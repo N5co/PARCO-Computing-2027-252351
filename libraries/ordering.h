@@ -16,13 +16,6 @@ typedef struct {
     uint_t len;
 } uintlist_t;
 
-typedef enum {RAND, ASC, DESC} ordering_type_t;
-
-typedef struct {
-    ordering_type_t order;
-    uint_t seed;
-} ordering_t;
-
 /* ---------- DEFINITIONS ---------- */
 
 void compute_degreelist(const edgelist_t* edgelist, const uint_t max_vertex, uintlist_t* degreelist);
@@ -60,7 +53,7 @@ int cmp_lt_orders(const void * a, const void * b) {
 }
 
 int cmp_gt_orders(const void * a, const void * b) {
-    // compare two order_t elements (a >= b)
+    // compare two order_t elements (a > b)
     order_t ea = *(order_t*) a;
     order_t eb = *(order_t*) b;
     
