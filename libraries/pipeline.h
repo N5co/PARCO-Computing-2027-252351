@@ -43,7 +43,9 @@ void from_file_to_csr(const char* path, ordering_t* ordering, csr_t* csr, prepro
     t0 = now_time();
     sort_edgelist(edgelist);
     remove_duplicates_edgelist(edgelist);
-    max_vertex = compact_ids(edgelist) - 1;
+    uint_t n = compact_ids(edgelist);
+    if (n == 0) return;
+    max_vertex = n - 1;
     t1 = now_time();
     p_time->sanitizing_input_time = t1 - t0;
 
