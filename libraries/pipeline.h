@@ -27,7 +27,7 @@ void from_file_to_csr(const char* path, ordering_t* ordering, csr_t* csr, prepro
 
     // check file reading status
     t0 = now_time();
-    int out = read_edgelist_from_file(path, edgelist, &max_vertex);
+    int out = read_edgelist_from_file(path, edgelist);
     t1 = now_time();
     p_time->file_reading_time = t1 - t0;
 
@@ -43,6 +43,7 @@ void from_file_to_csr(const char* path, ordering_t* ordering, csr_t* csr, prepro
     t0 = now_time();
     sort_edgelist(edgelist);
     remove_duplicates_edgelist(edgelist);
+    max_vertex = compact_ids(edgelist) - 1;
     t1 = now_time();
     p_time->sanitizing_input_time = t1 - t0;
 

@@ -18,15 +18,18 @@ typedef struct {
 
 /* ---------- DECLARATIONS ---------- */
 
-int read_edgelist_from_file(const char* path, edgelist_t* edgelist, uint_t* max_vertex);
+int read_edgelist_from_file(const char* path, edgelist_t* edgelist);
 int cmp_edges(const void * a, const void * b);
 void sort_edgelist(edgelist_t* edgelist);
 void remove_duplicates_edgelist(edgelist_t* edgelist);
 void free_edgelist(edgelist_t** list);
+int cmp_vid(const void* a, const void* b);
+uint_t lowest_id_in_list(const vid_t* list, uint_t max_value, vid_t key);
+uint_t compact_ids(edgelist_t* g);
 
 /* ---------- IMPLEMENTATIONS ---------- */
 
-int read_edgelist_from_file(const char* path, edgelist_t* edgelist, uint_t* max_vertex) {
+int read_edgelist_from_file(const char* path, edgelist_t* edgelist) {
     // open file
     FILE* f = fopen(path, "r");
     if (!f) return -1;
@@ -34,7 +37,6 @@ int read_edgelist_from_file(const char* path, edgelist_t* edgelist, uint_t* max_
     uint_t capacity = 1024; // initial capacity to malloc list
     edgelist->len = 0;
     edgelist->list = (edge_t*) xmalloc(capacity * sizeof(edge_t));
-    *max_vertex = 0;
 
     // travel file and populate edgelist
     vid_t u, v;
@@ -80,11 +82,6 @@ int read_edgelist_from_file(const char* path, edgelist_t* edgelist, uint_t* max_
         edgelist->list[edgelist->len].u = u;
         edgelist->list[edgelist->len].v = v;
         edgelist->len++;
-
-        // modify max_vertex if needed (v > u by construction)
-        if (v > *max_vertex) {
-            *max_vertex = v;
-        }
     }
 
     fclose(f);
@@ -120,7 +117,6 @@ void sort_edgelist(edgelist_t* edgelist) {
     return;
 }
 
-
 void remove_duplicates_edgelist(edgelist_t* edgelist) {
     if (edgelist == NULL || edgelist->list == NULL || edgelist->len == 0) {
         return;
@@ -155,6 +151,7 @@ void remove_duplicates_edgelist(edgelist_t* edgelist) {
 }
 
 void free_edgelist(edgelist_t** list) {
+    // free edgelist pointer, struct and all its arguments
     if (list == NULL || *list == NULL) return;
     if ((*list)->list != NULL) {
         free((*list)->list);
@@ -163,6 +160,67 @@ void free_edgelist(edgelist_t** list) {
     free(*list);
     *list = NULL;
     return;
+}
+
+int cmp_vid(const void* a, const void* b) {
+    // compare two vid_t elements
+    vid_t x = *(const vid_t*) a;
+    vid_t y = *(const vid_t*) b;
+
+    return (x > y) - (x < y);
+}
+
+uint_t lowest_id_in_list(const vid_t* list, uint_t max_value, vid_t key) {
+    // find the id in which key appears into the list
+    // WARNING: the key MUST BE in list, otherwise discard the return value
+    uint_t lo = 0;
+    uint_t hi = max_value;
+
+    while (lo < hi) {
+        uint_t mid = lo + (hi - lo) / 2;
+        if (list[mid] < key){
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo;
+}
+
+uint_t compact_ids(edgelist_t* g) {
+    // swap original ids with compacted ones (as some ids may not appear in the original list)
+    // return number of vertices in compacted list
+    if (g->len == 0) return 0;
+
+    // save original vertex ids into list
+    size_t total = 2 * (size_t) g->len;
+    vid_t* old_ids = (vid_t*) xmalloc(total * sizeof(vid_t));
+
+    for (uint_t i = 0; i < g->len; i++) {
+        old_ids[2 * (size_t) i] = g->list[i].u;
+        old_ids[2 * (size_t) i + 1] = g->list[i].v;
+    }
+
+    // sort vertex list
+    qsort(old_ids, total, sizeof(vid_t), cmp_vid);
+
+    // remove duplicates in old_ids
+    uint_t n = 1;
+    for (size_t i = 1; i < total; i++) {
+        if (old_ids[i] != old_ids[n - 1]) {
+            old_ids[n] = old_ids[i];
+            n++;
+        }
+    }
+
+    // map old vertex ids to their position in old_ids
+    for (uint_t i = 0; i < g->len; i++) {
+        g->list[i].u = (vid_t) lowest_id_in_list(old_ids, n, g->list[i].u);
+        g->list[i].v = (vid_t) lowest_id_in_list(old_ids, n, g->list[i].v);
+    }
+    
+    free(old_ids);
+    return n;
 }
 
 #endif
