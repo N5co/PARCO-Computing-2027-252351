@@ -109,7 +109,7 @@ void compute_relabeled_edgelist(const edgelist_t* edgelist, const uintlist_t* ra
 
 void free_uintlist(uintlist_t** list) {
     if (list == NULL || *list == NULL) return;
-    if ((*list)->list != NULL) {
+     else if ((*list)->list != NULL) {
         free((*list)->list);
         (*list)->list = NULL;
     }

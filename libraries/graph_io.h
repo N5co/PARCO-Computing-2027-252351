@@ -153,7 +153,7 @@ void remove_duplicates_edgelist(edgelist_t* edgelist) {
 void free_edgelist(edgelist_t** list) {
     // free edgelist pointer, struct and all its arguments
     if (list == NULL || *list == NULL) return;
-    if ((*list)->list != NULL) {
+    else if ((*list)->list != NULL) {
         free((*list)->list);
         (*list)->list = NULL;
     }

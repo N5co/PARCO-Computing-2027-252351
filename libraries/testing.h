@@ -9,7 +9,7 @@
 
 void print_args_struct(const args_t* args);
 void print_csr_struct(const csr_t* csr);
-void print_preprocessing_time_struct(const preprocessing_time_t* time);
+void print_preprocessing_time_struct(const prep_times_t* time);
 
 /* ---------- IMPLEMENTATIONS ---------- */
 
@@ -17,10 +17,10 @@ void print_args_struct(const args_t* args) {
     printf("args_t struct:\n");
     printf("  input: %s\n", args->input);
     printf("  csv_out: %s\n", args->csv_out);
-    printf("  runs: %llu\n", args->runs);
-    printf("  warmup: %llu\n", args->warmup);
+    printf("  runs: %u\n", args->runs);
+    printf("  warmup: %u\n", args->warmup);
     printf("  order: %s\n", ordering_type_to_string(&(args->order->order)));
-    printf("  seed: %llu\n", args->order->seed);
+    printf("  seed: %u\n", args->order->seed);
     printf("  kernel: %s\n", kernel_type_to_string(&(args->kernel)));
     return;
 }
@@ -29,27 +29,28 @@ void print_csr_struct(const csr_t* csr) {
     printf("CSR:\n");
     printf("  rowindex: [ ");
 
-    for (int i = 0; i < csr->n+1; i++) {
-        printf("%llu ", csr->rowindex[i]);
+    for (uint_t i = 0; i < csr->n+1; i++) {
+        printf("%u ", csr->rowindex[i]);
     }
 
     printf("]\n  column: [ ");
 
-    for (int i = 0; i < csr->entries; i++) {
-        printf("%llu ", csr->column[i]);
+    for (uint_t i = 0; i < csr->entries; i++) {
+        printf("%u ", csr->column[i]);
     }
 
     printf("]\n");
-    printf("  n: %llu\n", csr->n);
-    printf("  entries: %llu\n", csr->entries);
+    printf("  n: %u\n", csr->n);
+    printf("  entries: %u\n", csr->entries);
     return;
 }
 
-void print_preprocessing_time_struct(const preprocessing_time_t* time) {
-    printf("File reading time: %f\n", time->file_reading_time);
-    printf("Sanitizing input time: %f\n", time->sanitizing_input_time);
-    printf("Ordering time: %f\n", time->ordering_time);
-    printf("CSR creation time: %f\n", time->csr_creation_time);
+void print_preprocessing_time_struct(const prep_times_t* time) {
+    printf("File reading time: %.9f\n", time->t_read);
+    printf("Ids compaction time: %.9f\n", time->t_compact);
+    printf("Ranking time: %.9f\n", time->t_rank);
+    printf("Ids relabeling time: %.9f\n", time->t_relabel);
+    printf("CSR building time: %.9f\n", time->t_csr);
 }
 
 #endif
