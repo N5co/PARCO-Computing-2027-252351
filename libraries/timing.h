@@ -3,14 +3,7 @@
 
 #include <time.h>
 
-/* ---------- DATATYPES ---------- */
 
-typedef struct {
-    double file_reading_time;
-    double sanitizing_input_time;
-    double ordering_time;
-    double csr_creation_time;
-} preprocessing_time_t;
 
 /* ---------- DECLARATIONS ---------- */
 

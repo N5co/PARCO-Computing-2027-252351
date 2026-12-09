@@ -17,6 +17,7 @@ typedef struct {
 
 void compute_csr(const edgelist_t* edgelist, const uint_t max_vertex, csr_t* csr);
 int validate_asc_csr(const csr_t* csr);
+void compute_degreelist_from_csr(const csr_t* csr, vid_t* degreelist);
 void free_csr(csr_t** csr);
 
 /* ---------- IMPLEMENTATIONS ---------- */
@@ -112,6 +113,13 @@ int validate_asc_csr(const csr_t* csr) {
         }
     }
     return 0;
+}
+
+void compute_degreelist_from_csr(const csr_t* csr, vid_t* degreelist) {
+    for (uint_t i = 0; i < csr->n; i++) {
+        degreelist[i] = csr->rowindex[i+1] - csr->rowindex[i];
+    }
+    return;
 }
 
 void free_csr(csr_t** csr) {

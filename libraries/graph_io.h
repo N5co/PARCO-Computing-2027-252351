@@ -86,7 +86,7 @@ int read_edgelist_from_file(const char* path, edgelist_t* edgelist) {
 
     fclose(f);
 
-    // xrealloc to actual size
+    // realloc to actual size
     if (edgelist->len > 0) {
         edgelist->list = (edge_t*) xrealloc(edgelist->list, edgelist->len * sizeof(edge_t));
 
