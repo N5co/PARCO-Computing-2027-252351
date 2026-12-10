@@ -9,7 +9,6 @@
     --warmup    number of warmups 
     --runs      number of runs
     --input     input file
-    --csv_out   stats file
     --kernel    [merge, binary] options
     --order     [orig, asc, desc, rand], row ordering
     --seed      seed for random order
@@ -17,7 +16,7 @@
 
 /* ---------- DATATYPES ---------- */
 
-#define MAX_ARGS 7 // also counting program name
+#define MAX_ARGS 6 // also counting program name
 #define MAX_ARGC (MAX_ARGS*2 + 1)
 #define MAX_RUNS 10000
 #define MAX_REPS 1000
@@ -26,7 +25,6 @@ typedef struct {
     uint_t warmup;
     uint_t runs;
     const char* input;
-    const char* csv_out;
     kernel_type_t kernel;
     ordering_t* order; // includes both order and seed
 } args_t;
@@ -71,7 +69,7 @@ int parse_kernel(const char* s, kernel_type_t* kernel) {
 
 void usage(const char* prog) {
     // print usage help message
-    fprintf(stderr, "usage: %s --input FILE [--runs N] [--warmup N] [--order ORIG|ASC|DESC|RAND] [--seed N] [--kernel MERGE|BINARY] [--csv_out FILE]\n", prog);
+    fprintf(stderr, "usage: %s --input FILE [--runs N] [--warmup N] [--order ORIG|ASC|DESC|RAND] [--seed N] [--kernel MERGE|BINARY]\n", prog);
 }
 
 int parse_args(int argc, char** argv, args_t* args) {
@@ -101,9 +99,6 @@ int parse_args(int argc, char** argv, args_t* args) {
         // mathc flag
         if (strcmp(flag, "--input") == 0) {
             args->input = value;
-        } 
-        else if (strcmp(flag, "--csv_out") == 0) {
-            args->csv_out = value;
         }
         else if (strcmp(flag, "--runs") == 0) {
             if (parse_uint(value, 1, MAX_RUNS, &(args->runs))) { // check number validity

@@ -16,7 +16,6 @@ void print_preprocessing_time_struct(const prep_times_t* time);
 void print_args_struct(const args_t* args) {
     printf("args_t struct:\n");
     printf("  input: %s\n", args->input);
-    printf("  csv_out: %s\n", args->csv_out);
     printf("  runs: %u\n", args->runs);
     printf("  warmup: %u\n", args->warmup);
     printf("  order: %s\n", ordering_type_to_string(&(args->order->order)));
