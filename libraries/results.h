@@ -148,7 +148,7 @@ static inline csr_stats_t compute_csr_stats(const csr_t* csr) {
 }
 
 /* deg[i] = undirected degree of vertex i, n vertices (compacted, so all > 0). */
-static inline dataset_stats_t compute_dataset_stats(const vid_t* deg, uint_t n,
+static inline dataset_stats_t compute_dataset_stats(const uint_t* deg, uint_t n,
                                                     uint_t m, counter_t triangles) {
     dataset_stats_t s;
     memset(&s, 0, sizeof s);

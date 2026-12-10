@@ -9,16 +9,15 @@
 
 /* ---------- DEFINITIONS ---------- */
 
-void from_file_to_csr(const char* path, ordering_t* ordering, csr_t* csr, prep_times_t* p_time);
+void from_file_to_csr(const char* path, ordering_t* ordering, csr_t* csr, prep_times_t* p_time, uintlist_t* degreelist);
 
 /* ---------- IMPLEMENTATIONS ---------- */
 
-void from_file_to_csr(const char* path, ordering_t* ordering, csr_t* csr, prep_times_t* p_time) {
+void from_file_to_csr(const char* path, ordering_t* ordering, csr_t* csr, prep_times_t* p_time, uintlist_t* degreelist) {
     // wrapper to call all functions in the correct order and hide unused lists
     // csr must be xmalloc() before calling function
     edgelist_t* edgelist = (edgelist_t*) xmalloc(sizeof(edgelist_t));
     uint_t max_vertex = 0;
-    uintlist_t* degreelist = (uintlist_t*) xmalloc(sizeof(uintlist_t));
     uintlist_t* ranklist = (uintlist_t*) xmalloc(sizeof(uintlist_t));
     edgelist_t* outlist = (edgelist_t*) xmalloc(sizeof(edgelist_t));
 
@@ -56,9 +55,9 @@ void from_file_to_csr(const char* path, ordering_t* ordering, csr_t* csr, prep_t
     if (ordering->order == ORIG) {
         p_time->t_rank = 0;
         p_time->t_relabel = 0;
+        compute_degreelist(edgelist, max_vertex, degreelist);
 
         // free intermediate lists
-        free_uintlist(&degreelist);
         free_uintlist(&ranklist);
         free_edgelist(&outlist);
 
@@ -88,7 +87,6 @@ void from_file_to_csr(const char* path, ordering_t* ordering, csr_t* csr, prep_t
 
         // free intermediate lists
         free_edgelist(&edgelist);
-        free_uintlist(&degreelist);
         free_uintlist(&ranklist);
 
         // compute csr
