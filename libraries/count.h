@@ -93,8 +93,15 @@ counter_t binary_count(const csr_t* csr) {
         uint_t u_len = csr->rowindex[u+1] - csr->rowindex[u]; // len of row u
         uint_t v_len = csr->rowindex[v+1] - csr->rowindex[v]; // len of row v
 
-        for (uint_t i = 0; i < u_len; i++) {
-            count += key_search(u_row_entries[i], v_row_entries, v_len);
+        // check for shortest list
+        if (u_len < v_len) {
+            for (uint_t i = 0; i < u_len; i++) {
+                count += key_search(u_row_entries[i], v_row_entries, v_len);
+            }
+        } else {
+            for (uint_t i = 0; i < v_len; i++) {
+                count += key_search(v_row_entries[i], u_row_entries, u_len);
+            }
         }
 
         column_i++;
