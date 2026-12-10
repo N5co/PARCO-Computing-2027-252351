@@ -13,6 +13,7 @@ typedef uint64_t counter_t; // for triangle counter
 
 typedef enum {ORIG, ASC, DESC, RAND} ordering_type_t;
 typedef enum {MERGE, BINARY} kernel_type_t;
+typedef enum {STATIC, DINAMIC, GUIDED} schedule_type_t;
 
 typedef struct {
     ordering_type_t order;
@@ -28,6 +29,7 @@ static inline uint32_t min_uint32(uint32_t a, uint32_t b);
 static inline uint32_t max_uint32(uint32_t a, uint32_t b);
 const char* ordering_type_to_string (const ordering_type_t* order);
 const char* kernel_type_to_string (const kernel_type_t* kernel);
+const char* schedule_type_to_string (const schedule_type_t* schedule);
 
 /* ---------- IMPLEMENTATIONS ---------- */
 
@@ -65,7 +67,7 @@ static inline uint32_t max_uint32(uint32_t a, uint32_t b) {
 }
 
 const char* ordering_type_to_string (const ordering_type_t* order) {
-    const char* ret = "";
+    const char* ret = "NONE";
     
     if (*order == ORIG) {
         ret = "ORIG";
@@ -81,12 +83,26 @@ const char* ordering_type_to_string (const ordering_type_t* order) {
 }
 
 const char* kernel_type_to_string (const kernel_type_t* kernel) {
-    const char* ret = "";
+    const char* ret = "NONE";
     
     if (*kernel == MERGE) {
         ret = "MERGE";
     } else if (*kernel == BINARY) {
         ret = "BINARY";
+    }
+
+    return ret;
+}
+
+const char* schedule_type_to_string (const schedule_type_t* schedule) {
+    const char* ret = "NONE";
+    
+    if (*schedule == STATIC) {
+        ret = "STATIC";
+    } else if (*schedule == DINAMIC) {
+        ret = "DINAMIC";
+    } else if (*schedule == GUIDED) {
+        ret = "GUIDED";
     }
 
     return ret;

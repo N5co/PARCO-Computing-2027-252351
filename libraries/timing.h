@@ -7,11 +7,11 @@
 
 /* ---------- DECLARATIONS ---------- */
 
-double now_time();
+inline double now_time();
 
 /* ---------- IMPLEMENTATIONS ---------- */
 
-double now_time() {
+inline double now_time() {
     #ifdef _OPENMP
         return omp_get_wtime();
     #else
