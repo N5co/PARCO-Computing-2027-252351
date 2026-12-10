@@ -24,6 +24,9 @@ int cmp_gt_orders(const void * a, const void * b);
 void compute_ranklist(const uintlist_t* degreelist, const ordering_t* ordering, uintlist_t* ranklist);
 void compute_relabeled_edgelist(const edgelist_t* edgelist, const uintlist_t* ranklist, edgelist_t* outlist);
 void free_uintlist(uintlist_t** list);
+static inline uint64_t splitmix64(uint64_t* seed);
+static inline uint64_t random_generator(uint64_t* seed, uint64_t bound);
+static inline void fill_random_ranks(uintlist_t* ranklist, uint64_t seed);
 
 /* ---------- IMPLEMENTATIONS ---------- */
 
@@ -65,28 +68,39 @@ int cmp_gt_orders(const void * a, const void * b) {
 }
 
 void compute_ranklist(const uintlist_t* degreelist, const ordering_t* ordering, uintlist_t* ranklist) {
-    // order vertices by their degree
-    order_t* tmp = (order_t*) xmalloc(sizeof(order_t) * degreelist->len);
+    if (ordering->order == ASC || ordering->order == DESC) {
+        // order vertices by their degree
+        order_t* tmp = (order_t*) xmalloc(sizeof(order_t) * degreelist->len);
 
-    for (uint_t i = 0; i < degreelist->len; i++) {
-        tmp[i].degree = degreelist->list[i];
-        tmp[i].v = i;
+        for (uint_t i = 0; i < degreelist->len; i++) {
+            tmp[i].degree = degreelist->list[i];
+            tmp[i].v = i;
+        }
+
+        // select ordering based on flag
+        if (ordering->order == ASC) {
+            qsort(tmp, degreelist->len, sizeof(order_t), cmp_lt_orders);
+        } else if (ordering->order == DESC) {
+            qsort(tmp, degreelist->len, sizeof(order_t), cmp_gt_orders);
+        }
+
+        // create ranklist based on order
+        ranklist->list = (vid_t*) xmalloc(sizeof(vid_t) * degreelist->len);
+        ranklist->len = degreelist->len;
+
+        for (uint_t i = 0; i < degreelist->len; i++) {
+            vid_t r_i = tmp[i].v;
+            ranklist->list[r_i] = i; 
+        }
+
+        free(tmp);
+
+    } else if (ordering->order == RAND) {
+        ranklist->list = (vid_t*) xmalloc(sizeof(vid_t) * degreelist->len);
+        ranklist->len = degreelist->len;
+        fill_random_ranks(ranklist, ordering->seed);
     }
-
-    // select ordering based on flag
-    if (ordering->order == ASC) qsort(tmp, degreelist->len, sizeof(order_t), cmp_lt_orders);
-    else if (ordering->order == DESC) qsort(tmp, degreelist->len, sizeof(order_t), cmp_gt_orders);
-
-    // create ranklist based on order
-    ranklist->list = (vid_t*) xmalloc(sizeof(vid_t) * degreelist->len);
-    ranklist->len = degreelist->len;
-
-    for (uint_t i = 0; i < degreelist->len; i++) {
-        vid_t r_i = tmp[i].v;
-        ranklist->list[r_i] = i; 
-    }
-
-    free(tmp);
+    
     return;
 }
 
@@ -109,13 +123,53 @@ void compute_relabeled_edgelist(const edgelist_t* edgelist, const uintlist_t* ra
 
 void free_uintlist(uintlist_t** list) {
     if (list == NULL || *list == NULL) return;
-     else if ((*list)->list != NULL) {
+    else if ((*list)->list != NULL) {
         free((*list)->list);
         (*list)->list = NULL;
     }
     free(*list);
     *list = NULL;
     return;
+}
+
+static inline uint64_t splitmix64(uint64_t* seed) {
+    // alternative to rand(), equal on every machine
+    uint64_t z = (*seed += 0x9E3779B97F4A7C15ULL);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    return z ^ (z >> 31);
+}
+
+static inline uint64_t random_generator(uint64_t* seed, uint64_t bound) {
+    // generate an int from 0 to bound - 1
+    // alternative to modulo, to remove bias from it
+    uint64_t threshold = (0 - bound) % bound; // 2^64 % bound
+
+    while(1) {
+        uint64_t r = splitmix64(seed);
+        if (r >= threshold) {
+            return r % bound;
+        }
+    }
+}
+
+static inline void fill_random_ranks(uintlist_t* ranklist, uint64_t seed) {
+    // randomize ranklist with Fisher-Yates algorithm
+    vid_t* list = ranklist->list;
+    uint_t n = ranklist->len;
+
+    // populate ranklist based on original order
+    for (uint_t i = 0; i < n; i++) {
+        list[i] = (vid_t) i;
+    }
+
+    // randomize ranklist
+    for (uint_t i = n; i > 1; i--) {
+        uint_t j = (uint_t) random_generator(&seed, i);
+        vid_t tmp = list[i - 1];
+        list[i - 1] = list[j];
+        list[j] = tmp;
+    }
 }
 
 #endif
