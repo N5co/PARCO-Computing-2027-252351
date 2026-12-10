@@ -1,5 +1,5 @@
-#ifndef TESTING_H
-#define TESTING_H
+#ifndef PRINTING_H
+#define PRINTING_H
 
 #include "common.h"
 #include "argument_parsing.h"
@@ -21,6 +21,8 @@ void print_args_struct(const args_t* args) {
     printf("  order: %s\n", ordering_type_to_string(&(args->order->order)));
     printf("  seed: %u\n", args->order->seed);
     printf("  kernel: %s\n", kernel_type_to_string(&(args->kernel)));
+    printf("  nproc: %u\n", args->nproc);
+    printf("  schedule: %s\n", schedule_type_to_string(&(args->schedule)));
     return;
 }
 
