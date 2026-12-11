@@ -3,6 +3,7 @@
 #include "libraries/printing.h"
 #include "libraries/count.h"
 #include "libraries/results.h"
+#include "libraries/count_omp.h"
 
 int main(int argc, char* argv[]) {
     // set default arguments
@@ -14,6 +15,9 @@ int main(int argc, char* argv[]) {
     args->order = (ordering_t*) xmalloc(sizeof(ordering_t));
     args->order->order = ORIG;
     args->order->seed = 42;
+    args->nproc = 1;
+    args->schedule = STATIC;
+    args->chunk = 1024;
 
     // check invalid argument number
     if (parse_args(argc, argv, args) != 0) {
@@ -24,6 +28,10 @@ int main(int argc, char* argv[]) {
     // check invalid settings
     if (args->runs < 1) {
         fprintf(stderr, "--runs must be at least 1\n");
+        return EXIT_FAILURE;
+    }
+    if (args->nproc < 1) {
+        fprintf(stderr, "--nproc must be at least 1\n");
         return EXIT_FAILURE;
     }
     if (strcmp(GIT_COMMIT, "unknown") == 0) {
@@ -65,7 +73,12 @@ int main(int argc, char* argv[]) {
     // r holds current run id, both warmup and runs are computed together
     for (unsigned r = 0; r < warmup + runs; r++) {
         double t0 = now_time();
-        triangles = count_triangles_seq(csr, args->kernel);
+        // check for parallel execution
+        if (args->nproc > 1) {
+            triangles = count_triangles_omp(csr, args->kernel, args->nproc, args->schedule, args->chunk);
+        } else {
+            triangles = count_triangles_seq(csr, args->kernel);
+        }
         double dt = now_time() - t0; // delta t
 
         // check triangle counting correctness
@@ -81,7 +94,9 @@ int main(int argc, char* argv[]) {
         }
 
         // save time for timed runs
-        if (r >= warmup) samples[r - warmup] = dt;
+        if (r >= warmup) {
+            samples[r - warmup] = dt;
+        }
     }
 
     // report results
@@ -94,11 +109,10 @@ int main(int argc, char* argv[]) {
 
     print_preprocessing_time_struct(&prep_times);
 
-    printf("Counting (%u warmup, %u runs): median %.9f s   p90 %.9f s   min %.9f s\n",
-           warmup, runs, median_of(samples, runs), percentile_of(samples, runs, 90),
-           percentile_of(samples, runs, 1));
-    if (runs < 10)
+    printf("Counting (%u warmup, %u runs): median %.9f s   p90 %.9f s   min %.9f s\n", warmup, runs, median_of(samples, runs), percentile_of(samples, runs, 90), percentile_of(samples, runs, 1));
+    if (runs < 10) {
         printf("note: with fewer than 10 runs, p90 is close to the maximum\n");
+    }
 
     // write results csv
     FILE* f = runs_csv_open("results/runs.csv");
