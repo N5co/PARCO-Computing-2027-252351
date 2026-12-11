@@ -13,7 +13,7 @@ typedef uint64_t counter_t; // for triangle counter
 
 typedef enum {ORIG, ASC, DESC, RAND} ordering_type_t;
 typedef enum {MERGE, BINARY} kernel_type_t;
-typedef enum {STATIC, DINAMIC, GUIDED} schedule_type_t;
+typedef enum {STATIC, DYNAMIC, GUIDED} schedule_type_t;
 
 typedef struct {
     ordering_type_t order;
@@ -99,8 +99,8 @@ const char* schedule_type_to_string (const schedule_type_t* schedule) {
     
     if (*schedule == STATIC) {
         ret = "STATIC";
-    } else if (*schedule == DINAMIC) {
-        ret = "DINAMIC";
+    } else if (*schedule == DYNAMIC) {
+        ret = "DYNAMIC";
     } else if (*schedule == GUIDED) {
         ret = "GUIDED";
     }
